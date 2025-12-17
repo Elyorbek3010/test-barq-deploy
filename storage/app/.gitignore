@@ -1,5 +1,6 @@
 *
 !private/
 !public/
-!.gitignore
 !news/
+!news/**
+!.gitignore
