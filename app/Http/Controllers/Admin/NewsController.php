@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\News;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -15,15 +16,17 @@ class NewsController extends Controller
      * Display a listing of the resource.
      */
 
-    public function __construct()
-    {
-        $this->middleware('auth'); // bu to'g'ri
-    }
+    // public function __construct()
+    // {
+    //     $this->middleware('auth'); // bu to'g'ri
+    // }
 
     public function index()
     {
-        $news = News::latest()->paginate(10);
-        return view("admin.news.index", compact("news"));
+        $news = News::paginate(10);
+        return view("admin.news.index", [
+            'news' => $news
+        ]);
     }
 
     /**
@@ -37,18 +40,25 @@ class NewsController extends Controller
     /**
      * Store a newly created resource in storage.
      */
+
     public function store(Request $request)
     {
+        Log::info('Store method called');
+
         // 1. Validation
+        Log::info('Validating request', $request->all());
         $request->validate([
             'title' => 'required|string|max:255',
             'image' => 'nullable|image|max:5120', // 5MB limit
-            'body' => 'required|string', // Markdown content
+            'body' => 'required|string', // Quill kontent
         ]);
+        Log::info('Validation passed');
 
         // 2. Image upload to ImgBB
         $image_url = null;
         if ($request->hasFile('image')) {
+            Log::info('Image uploaded: ' . $request->file('image')->getClientOriginalName());
+
             $image = $request->file('image');
             $image_data = base64_encode(file_get_contents($image->getRealPath()));
 
@@ -59,34 +69,51 @@ class NewsController extends Controller
 
             if ($response->successful()) {
                 $image_url = $response['data']['url'];
+                Log::info('Image uploaded successfully: ' . $image_url);
+            } else {
+                Log::error('ImgBB upload failed', ['response' => $response->body()]);
             }
+        } else {
+            Log::info('No image uploaded');
         }
 
         // 3. Save Markdown body to storage
         $slug = Str::slug($request->title);
         $filename = $slug . '.md';
+        Log::info('Saving body to file: ' . $filename);
         $body_path = Storage::disk('local')->put("news/{$filename}", $request->body);
 
-        // Full path for DB
         $body_path_db = "news/{$filename}";
+        Log::info('Body saved, path for DB: ' . $body_path_db);
 
         // 4. Create News record
-        $news = News::create([
-            'title' => $request->title,
-            'slug' => $slug,
-            'image_url' => $image_url,
-            'body_path' => $body_path_db,
-            'published_at' => now(),
-        ]);
+        try {
+            $news = News::create([
+                'title' => $request->title,
+                'slug' => $slug,
+                'image_url' => $image_url,
+                'body_path' => $body_path_db,
+                'published_at' => now(),
+            ]);
+            Log::info('News record created', ['news_id' => $news->id]);
+        } catch (\Exception $e) {
+            Log::error('Failed to create news record', ['message' => $e->getMessage()]);
+            return back()->with('error', 'Failed to create news. Check logs.');
+        }
 
-        // 5. Optional: Auto commit using shell exec (make sure server has git access)
-        // Only if your project is inside a git repo
-        $projectPath = base_path();
-        $commitMessage = "Add news: {$news->title}";
-        exec("cd {$projectPath} && git add . && git commit -m '{$commitMessage}'");
+        // 5. Optional: Git commit
+        try {
+            $projectPath = base_path();
+            $commitMessage = "Add news: {$news->title}";
+            exec("cd {$projectPath} && git add . && git commit -m '{$commitMessage}'");
+            Log::info('Git commit done');
+        } catch (\Exception $e) {
+            Log::error('Git commit failed', ['message' => $e->getMessage()]);
+        }
 
         return redirect()->route('admin.news.index')->with('success', 'News created successfully.');
     }
+
 
     /**
      * Display the specified resource.
