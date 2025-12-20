@@ -1,0 +1,115 @@
+<x-admin.layout title="News Categories">
+    @push('styles')
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+    </style>
+    @endpush
+
+    <div class="flex justify-between mb-6 items-center">
+        <h1 class="text-4xl font-semibold dark:text-white">News Categories</h1>
+        <a href="{{ url()->previous() }}"
+            class="inline-flex items-center w-auto font-bold text-center px-4 py-2 rounded border border-b-2 border-neutral-300 bg-neutral-50 
+          hover:bg-neutral-200 hover:border-neutral-400 duration-300 text-sm text-neutral-900
+          dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-700 dark:hover:border-neutral-500">
+            <!-- Arrow Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left-icon mr-2">
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+            </svg>
+            Back
+        </a>
+    </div>
+
+    <div class="flex justify-end mb-4">
+        <a href="{{ route('admin.news-categories.create') }}"
+            class="w-auto font-bold text-center px-4 py-2 rounded border border-b-2 border-neutral-300 bg-neutral-50 hover:bg-neutral-200 hover:border-neutral-400 duration-300 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-700 dark:hover:border-neutral-500">
+            Create Category
+        </a>
+    </div>
+
+    <div class="overflow-hidden w-full overflow-x-auto rounded-sm border border-neutral-300 dark:border-neutral-700">
+        <table class="w-full text-left text-sm text-neutral-600 dark:text-neutral-300">
+            <thead class="border-b border-neutral-300 bg-neutral-50 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
+                <tr>
+                    <th class="p-4">Name (UZ)</th>
+                    <th class="p-4">Name (EN)</th>
+                    <th class="p-4">Name (JP)</th>
+                    <th class="p-4">Is Active</th>
+                    <th class="p-4">Order</th>
+                    <th class="p-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-neutral-300 dark:divide-neutral-700">
+                @foreach ($newscategories as $category)
+                <tr>
+                    <td class="p-4 max-w-xs truncate" title="{{ $category->name }}">
+                        {{ $category->name }}
+                    </td>
+                    <td class="p-4 max-w-xs truncate" title="{{ $category->name_en }}">
+                        {{ $category->name_en }}
+                    </td>
+                    <td class="p-4 max-w-xs truncate" title="{{ $category->name_jp }}">
+                        {{ $category->name_jp }}
+                    </td>
+                    <td class="p-4">
+                        {{ $category->is_active ? 'Yes' : 'No' }}
+                    </td>
+                    <td class="p-4">
+                        {{ $category->order }}
+                    </td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <a href="{{ route('admin.news-categories.edit', $category->id) }}"
+                                class="text-blue-600 hover:underline">Edit</a>
+
+                            <!-- Delete button + modal -->
+                            <div x-data="{ deleteModalOpen: false }">
+                                <button x-on:click="deleteModalOpen = true" class="text-red-600 hover:underline">
+                                    Delete
+                                </button>
+
+                                <div x-cloak x-show="deleteModalOpen" x-transition.opacity.duration.200ms
+                                    x-trap.inert.noscroll="deleteModalOpen"
+                                    x-on:keydown.esc.window="deleteModalOpen = false"
+                                    x-on:click.self="deleteModalOpen = false"
+                                    class="fixed inset-0 z-40 flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm">
+                                    <div x-show="deleteModalOpen"
+                                        x-transition:enter="transition ease-out duration-200"
+                                        x-transition:enter-start="opacity-0 scale-90"
+                                        x-transition:enter-end="opacity-100 scale-100"
+                                        class="bg-white dark:bg-neutral-900 rounded-md p-6 max-w-sm w-full">
+                                        <h3 class="text-lg font-semibold mb-4 text-neutral-900 dark:text-white">
+                                            Are you sure you want to delete this category?
+                                        </h3>
+                                        <div class="flex justify-end gap-2">
+                                            <button x-on:click="deleteModalOpen = false"
+                                                class="px-4 py-2 rounded text-sm border border-gray-300 dark:border-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800">
+                                                Cancel
+                                            </button>
+                                            <form action="{{ route('admin.news-categories.destroy', $category->id) }}" method="POST">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                    class="px-4 py-2 rounded text-sm bg-red-600 text-white hover:bg-red-700">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4">
+        {{ $newscategories->links() }}
+    </div>
+</x-admin.layout>

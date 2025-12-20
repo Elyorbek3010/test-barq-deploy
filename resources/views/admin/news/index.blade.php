@@ -1,11 +1,59 @@
-<x-admin.layout>
-    <div class="flex justify-end mb-4">
-        <a href="/admin/news/create"
+<x-admin.layout title="News">
+    @push('styles')
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+    </style>
+    @endpush
+
+    @php
+    $emptyNewsMessages = [
+    'No news here. Just vibes.',
+    'This is where the news would be… if it existed.',
+    '404: News not found.',
+    'Nothing to see here. Literally nothing.',
+    'The news section is currently practicing social distancing.',
+    'Breaking news: there is no news.',
+    'Silence. Absolute silence.',
+    'This page is as empty as your inbox on a Sunday.',
+    'News went out for milk. Still waiting.',
+    'All quiet on the admin front.',
+    ];
+
+    $randomMessage = $emptyNewsMessages[array_rand($emptyNewsMessages)];
+    @endphp
+
+    <div class="flex justify-between mb-6 items-center">
+        <h1 class="text-4xl font-semibold dark:text-white">News</h1>
+        <a href="{{ url()->previous() }}"
+            class="inline-flex items-center w-auto font-bold text-center px-4 py-2 rounded border border-b-2 border-neutral-300 bg-neutral-50 
+          hover:bg-neutral-200 hover:border-neutral-400 duration-300 text-sm text-neutral-900
+          dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-700 dark:hover:border-neutral-500">
+            <!-- Arrow Icon -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left-icon mr-2">
+                <path d="m12 19-7-7 7-7" />
+                <path d="M19 12H5" />
+            </svg>
+            Back
+        </a>
+    </div>
+
+    <div class="flex justify-between mb-4">
+        <a href="/admin/news-categories"
+            class="w-auto font-bold text-center px-4 py-2 rounded border border-b-2 border-neutral-300 bg-neutral-50 hover:bg-neutral-200 hover:border-neutral-400 duration-300 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-700 dark:hover:border-neutral-500">
+            Categories
+        </a> <a href="/admin/news/create"
             class="w-auto font-bold text-center px-4 py-2 rounded border border-b-2 border-neutral-300 bg-neutral-50 hover:bg-neutral-200 hover:border-neutral-400 duration-300 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white dark:hover:bg-neutral-700 dark:hover:border-neutral-500">
             Create
         </a>
     </div>
     <div class="overflow-hidden w-full overflow-x-auto rounded-sm border border-neutral-300 dark:border-neutral-700">
+        @if ($news->isEmpty())
+        <div class="p-6 text-lg text-center text-neutral-500 dark:text-neutral-400">
+            {{ $randomMessage }}
+        </div>
+        @else
         <table class="w-full text-left text-sm text-neutral-600 dark:text-neutral-300">
             <thead class="border-b border-neutral-300 bg-neutral-50 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
                 <tr>
@@ -13,18 +61,178 @@
                     <th scope="col" class="p-4">Image</th>
                     <th scope="col" class="p-4">Text</th>
                     <th scope="col" class="p-4">Publication date</th>
+                    <th scope="col" class="p-4">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-neutral-300 dark:divide-neutral-700">
-                <!-- @foreach ($news as $new) -->
+                @foreach ($news as $new)
+                @php
+                $bodyMd = Storage::disk('r2_user')->exists($new->body_path)
+                ? Storage::disk('r2_user')->get($new->body_path)
+                : '';
+                $bodyHtml = $bodyMd ? \Illuminate\Support\Str::markdown($bodyMd) : '';
+                @endphp
                 <tr>
-                    <td class="p-4">2335</td>
-                    <td class="p-4">Alice Brown</td>
-                    <td class="p-4">alice.brown@gmail.com</td>
-                    <td class="p-4"><button type="button" class="whitespace-nowrap rounded-sm bg-transparent p-0.5 font-semibold text-black outline-black hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-100 active:outline-offset-0 dark:text-white dark:outline-white">Edit</button></td>
+                    <td class="p-4 max-w-xs truncate" title="{{ $new->title }}">
+                        {{ $new->title }}
+                    </td>
+                    <td class="p-4">
+                        <div class="w-40 h-24 overflow-hidden rounded-sm">
+                            <img src="{{ $new->image_url }}"
+                                alt="{{ $new->title }}"
+                                class="w-full h-full object-cover">
+                        </div>
+                    </td>
+                    <td class="p-4">
+                        <div x-data="{ modalIsOpen: false, bodyHtml: '' }">
+                            <button x-on:click="modalIsOpen = true; bodyHtml = `{{ addslashes($bodyHtml) }}`"
+                                class="hover:underline duration-300">
+                                View
+                            </button>
+
+                            <div
+                                x-cloak
+                                x-show="modalIsOpen"
+                                x-transition.opacity.duration.200ms
+                                x-trap.inert.noscroll="modalIsOpen"
+                                x-on:keydown.esc.window="modalIsOpen = false"
+                                x-on:click.self="modalIsOpen = false"
+                                class="fixed inset-0 z-30 flex items-end justify-center bg-black/20 p-4 pb-8 backdrop-blur-md sm:items-center lg:p-8"
+                                role="dialog"
+                                aria-modal="true">
+                                <!-- Modal Dialog -->
+                                <div
+                                    x-show="modalIsOpen"
+                                    x-transition:enter="transition ease-out duration-200 delay-100 motion-reduce:transition-opacity"
+                                    x-transition:enter-start="opacity-0 scale-50"
+                                    x-transition:enter-end="opacity-100 scale-100"
+                                    class="flex max-w-lg flex-col gap-4 overflow-hidden rounded-sm border border-neutral-300 bg-white text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                                    <!-- Header -->
+                                    <div class="flex items-center justify-between border-b border-neutral-300 bg-neutral-50/60 p-4 dark:border-neutral-700 dark:bg-neutral-950/20">
+                                        <h3 class="font-semibold tracking-wide text-neutral-900 dark:text-white">{{ $new->title }}</h3>
+                                        <button x-on:click="modalIsOpen = false" aria-label="close modal">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.4" class="w-5 h-5">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                            </svg>
+                                        </button>
+                                    </div>
+
+                                    <!-- Body (Markdown rendered) -->
+                                    <div class="px-4 py-6 overflow-y-auto max-h-[60vh] prose dark:prose-invert 
+  dark:[&::-webkit-scrollbar-track]:bg-neutral-700
+  dark:[&::-webkit-scrollbar-thumb]:bg-neutral-500  dark:scrollbar-track-gray-700 dark:scrollbar-thumb-gray-500" x-html="bodyHtml"></div>
+
+                                    <!-- Footer -->
+                                    <div class="flex justify-end border-t border-neutral-300 bg-neutral-50/60 p-4 dark:border-neutral-700 dark:bg-neutral-950/20">
+                                        <button x-on:click="modalIsOpen = false" type="button" class="whitespace-nowrap rounded-sm px-4 py-2 text-sm font-medium text-neutral-600 hover:opacity-75 dark:text-neutral-300">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <!-- <td class="p-4"><button type="button" class="whitespace-nowrap rounded-sm bg-transparent p-0.5 font-semibold text-black outline-black hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-100 active:outline-offset-0 dark:text-white dark:outline-white">Edit</button></td> -->
+                    <td class="p-4"> {{ $new->published_at }} </td>
+                    <td class="p-4">
+                        <!-- Delete button + modal -->
+                        <div class="flex gap-2">
+                            <a href="{{ route('admin.news.edit', $new->id) }}"
+                                class="text-blue-600 hover:underline">Edit</a>
+                            <div x-data="{ deleteModalOpen: false }">
+                                <button
+                                    x-on:click="deleteModalOpen = true"
+                                    class="hover:underline text-red-600">
+                                    Delete
+                                </button>
+
+                                <!-- Delete Confirmation Modal -->
+                                <div
+                                    x-cloak
+                                    x-show="deleteModalOpen"
+                                    x-transition.opacity.duration.200ms
+                                    x-trap.inert.noscroll="deleteModalOpen"
+                                    x-on:keydown.esc.window="deleteModalOpen = false"
+                                    x-on:click.self="deleteModalOpen = false"
+                                    class="fixed inset-0 z-40 flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm">
+                                    <div
+                                        x-show="deleteModalOpen"
+                                        x-transition:enter="transition ease-out duration-200"
+                                        x-transition:enter-start="opacity-0 scale-90"
+                                        x-transition:enter-end="opacity-100 scale-100"
+                                        class="bg-white dark:bg-neutral-900 rounded-md p-6 max-w-sm w-full">
+                                        <h3 class="text-lg font-semibold mb-4 text-neutral-900 dark:text-white">
+                                            Are you sure you want to delete this news?
+                                        </h3>
+                                        <div class="flex justify-end gap-2">
+                                            <button
+                                                x-on:click="deleteModalOpen = false"
+                                                class="px-4 py-2 rounded text-sm border border-gray-300 dark:border-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800">
+                                                Cancel
+                                            </button>
+                                            <form action="{{ route('admin.news.destroy', $new->id) }}" method="POST">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button
+                                                    type="submit"
+                                                    class="px-4 py-2 rounded text-sm bg-red-600 text-white hover:bg-red-700">
+                                                    Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
                 </tr>
-                <!-- @endforeach -->
+                @endforeach
             </tbody>
         </table>
+        @endif
     </div>
+
+    <style>
+        .prose a {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+
+        .prose ol {
+            list-style: none;
+            /* default bulletsni o‘chirish */
+            padding-left: 1rem;
+            /* chapga biroz joy */
+        }
+
+        .prose ol li::before {
+            content: "▪";
+            /* siz xohlagan bullet */
+            margin-right: 0.5rem;
+            color: #2563eb;
+            /* ko‘k rang, xohlasa dark theme uchun o‘zgartiring */
+        }
+
+        .dark .prose a {
+            color: #60a5fa;
+        }
+
+        .dark .prose::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .dark .prose::-webkit-scrollbar-track {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+
+        .dark .prose::-webkit-scrollbar-thumb {
+            background-color: #4b5563;
+            border-radius: 4px;
+            border: 2px solid #1f2937;
+        }
+
+        .dark .prose::-webkit-scrollbar-thumb:hover {
+            background-color: #2563eb;
+        }
+    </style>
 </x-admin.layout>

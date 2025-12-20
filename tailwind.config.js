@@ -6,7 +6,11 @@ module.exports = {
         "./resources/**/*.vue",
     ],
     theme: {
-        extend: {},
+        extend: {
+            fontFamily: {
+                custom: ['SF-Pro', 'sans-serif'],
+              },
+        },
     },
-    plugins: [],
+    plugins: [require('tailwind-scrollbar')],
 }
