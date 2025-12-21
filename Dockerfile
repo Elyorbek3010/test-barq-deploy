@@ -37,7 +37,8 @@ RUN php artisan config:clear || true \
  && php artisan view:cache || true
 
 # Set folder permissions
-RUN chmod -R 775 storage bootstrap/cache
+RUN chown -R www-data:www-data storage bootstrap/cache \
+ && chmod -R 775 storage bootstrap/cache
 
 EXPOSE 8000
 
