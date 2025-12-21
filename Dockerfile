@@ -1,21 +1,4 @@
-# =========================
-# Stage 1: Frontend (Vite)
-# =========================
-FROM node:18 AS frontend
-
-WORKDIR /app
-
-COPY package.json package-lock.json ./
-RUN npm install
-
-COPY . .
-RUN npm run build
-
-
-# =========================
-# Stage 2: Backend (Laravel)
-# =========================
-FROM php:8.2-cli
+FROM php:8.2-fpm
 
 # System dependencies
 RUN apt-get update && apt-get install -y \
@@ -24,36 +7,30 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libonig-dev \
     libxml2-dev \
-    libzip-dev \
     zip \
     curl \
-    && docker-php-ext-install pdo pdo_mysql mbstring zip bcmath gd \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
 
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www
 
-# Copy Laravel files
+# Copy project
 COPY . .
 
-# Copy built Vite assets
-COPY --from=frontend /app/public/dist ./public/dist
-
-# Install PHP dependencies
-RUN composer install --no-dev --optimize-autoloader --no-interaction
+# Install PHP deps (BU build command o‘rnida)
+RUN composer install --no-dev --optimize-autoloader
 
 # Laravel permissions
 RUN chmod -R 775 storage bootstrap/cache
 
-# Cache (env bo‘lmasa ham yiqilmasligi uchun)
-RUN php artisan config:clear || true \
- && php artisan route:clear || true \
- && php artisan view:clear || true
+# Cache
+RUN php artisan config:clear \
+ && php artisan config:cache \
+ && php artisan route:cache \
+ && php artisan view:cache
 
 EXPOSE 8000
 
-# START COMMAND
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
