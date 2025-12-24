@@ -182,7 +182,7 @@
               </div>
 
               <!-- Title & Message -->
-              <div class="flex flex-col gap-2">
+              <div class="flex flex-col gap-1">
                 <h3 x-cloak x-show="notification.title" class="text-lg font-semibold text-green-500" x-text="notification.title"></h3>
                 <p x-cloak x-show="notification.message" class="text-pretty text-base" x-text="notification.message"></p>
               </div>
@@ -212,6 +212,49 @@
       }
     }));
     @endif
+
+    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const style = document.createElement('style');
+    if (isDark) {
+      style.innerHTML = `
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: rgb(23, 23, 23);
+  border-left: 1px solid #3c3c3c;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}`;
+      document.head.appendChild(style);
+    } else {
+      style.innerHTML = `
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #fafafa;
+    border-left: 1px solid #d4d4d4;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #888;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }`;
+      document.head.appendChild(style);
+
+    }
   });
 </script>
 

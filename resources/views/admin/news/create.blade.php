@@ -8,7 +8,7 @@
 
         <div class="flex flex-col gap-6 p-4 max-w-4xl mx-auto">
 
-            <div class="flex justify-between mb-6 items-center">
+            <div class="flex justify-between mb-6 items-center gap-4">
                 <h1 class="text-4xl font-semibold dark:text-white">Create News</h1>
                 <a href="{{ url()->previous() }}"
                     class="inline-flex items-center w-auto font-bold text-center px-4 py-2 rounded border border-b-2 border-neutral-300 bg-neutral-50 

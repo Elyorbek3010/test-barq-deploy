@@ -9,7 +9,11 @@ module.exports = {
         extend: {
             fontFamily: {
                 custom: ['SF-Pro', 'sans-serif'],
-              },
+            },
+            screens: {
+                mini: "450px",
+                tab: "840px"
+            }
         },
     },
     plugins: [require('tailwind-scrollbar')],

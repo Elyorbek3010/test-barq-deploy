@@ -30,6 +30,12 @@ class NewsController extends Controller
         ]);
     }
 
+    public function indexJson()
+    {
+        $news = News::all();
+        return response()->json($news);
+    }
+
     /**
      * Show the form for creating a new resource.
      */

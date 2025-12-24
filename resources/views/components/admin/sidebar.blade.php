@@ -70,7 +70,7 @@ $currentRoute = request()->path();
         @endif
 
         @if($currentRoute == 'admin/products')
-        <span class="flex items-center rounded-sm gap-2 px-2 py-1.5 text-sm font-medium text-neutral-900 underline-offset-2 duration-300 focus-visible:underline focus:outline-hidden dark:bg-white/10 dark:text-white">
+        <span class="flex items-center rounded-sm gap-2 bg-black/10 px-2 py-1.5 text-sm font-medium text-neutral-900 underline-offset-2 duration-300 focus-visible:underline focus:outline-hidden dark:bg-white/10 dark:text-white">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-boxes-icon lucide-boxes">
                 <path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z" />
                 <path d="m7 16.5-4.74-2.85" />
@@ -108,7 +108,7 @@ $currentRoute = request()->path();
         @endif
 
         @if($currentRoute == 'admin/news')
-        <span class="flex items-center rounded-sm gap-2 px-2 py-1.5 text-sm font-medium text-neutral-900 underline-offset-2 duration-300 focus-visible:underline focus:outline-hidden dark:bg-white/10 dark:text-white">
+        <span class="flex items-center rounded-sm gap-2 bg-black/10 px-2 py-1.5 text-sm font-medium text-neutral-900 underline-offset-2 duration-300 focus-visible:underline focus:outline-hidden dark:bg-white/10 dark:text-white">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-newspaper-icon lucide-newspaper">
                 <path d="M15 18h-5" />
                 <path d="M18 14h-8" />
@@ -130,7 +130,7 @@ $currentRoute = request()->path();
         @endif
 
         @if($currentRoute == 'admin/vacancies')
-        <span class="flex items-center rounded-sm gap-2 px-2 py-1.5 text-sm font-medium text-neutral-900 underline-offset-2 duration-300 focus-visible:underline focus:outline-hidden dark:bg-white/10 dark:text-white">
+        <span class="flex items-center rounded-sm gap-2 bg-black/10 px-2 py-1.5 text-sm font-medium text-neutral-900 underline-offset-2 duration-300 focus-visible:underline focus:outline-hidden dark:bg-white/10 dark:text-white">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-briefcase-business-icon lucide-briefcase-business">
                 <path d="M12 12h.01" />
                 <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />

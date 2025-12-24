@@ -7,7 +7,7 @@
     </style>
     @endpush
 
-    <div class="flex justify-between mb-6 items-center">
+    <div class="flex justify-between mb-6 items-center gap-4">
         <h1 class="text-4xl font-semibold dark:text-white">News Categories</h1>
         <a href="{{ url()->previous() }}"
             class="inline-flex items-center w-auto font-bold text-center px-4 py-2 rounded border border-b-2 border-neutral-300 bg-neutral-50 
@@ -29,8 +29,18 @@
         </a>
     </div>
 
-    <div class="overflow-hidden w-full overflow-x-auto rounded-sm border border-neutral-300 dark:border-neutral-700">
-        <table class="w-full text-left text-sm text-neutral-600 dark:text-neutral-300">
+    <div x-data="{ loading: true, categories: [] }" x-init="
+        fetch('{{ route('admin.news-categories.index-json') }}')
+            .then(res => res.json())
+            .then(data => { categories = data; loading = false });
+    " class="overflow-hidden w-full overflow-x-auto rounded-sm border border-neutral-300 dark:border-neutral-700">
+    <div x-show="loading" class="flex items-center justify-center h-40">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-neutral-600 motion-safe:animate-spin dark:fill-neutral-300">
+                <path d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z" opacity=".25" />
+                <path d="M10.14,1.16a11,11,0,0,0-9,8.92A1.59,1.59,0,0,0,2.46,12,1.52,1.52,0,0,0,4.11,10.7a8,8,0,0,1,6.66-6.61A1.42,1.42,0,0,0,12,2.69h0A1.57,1.57,0,0,0,10.14,1.16Z" />
+            </svg>
+        </div>    
+    <table x-show="!loading" class="w-full text-left text-sm text-neutral-600 dark:text-neutral-300">
             <thead class="border-b border-neutral-300 bg-neutral-50 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
                 <tr>
                     <th class="p-4">Name (UZ)</th>

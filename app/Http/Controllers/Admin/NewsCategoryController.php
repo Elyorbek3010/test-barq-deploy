@@ -20,6 +20,11 @@ class NewsCategoryController extends Controller
         ]);
     }
 
+    public function indexJson()
+    {
+        $newscategories = NewsCategory::all();
+        return response()->json($newscategories);
+    }
     /**
      * Show the form for creating a new resource.
      */
@@ -135,6 +140,6 @@ class NewsCategoryController extends Controller
 
         // Redirect bilan success xabar
         return redirect()->route('admin.news-categories.index')
-            ->with('success', 'Category deleted successfully.');
+            ->with('success', 'News category deleted successfully.');
     }
 }
