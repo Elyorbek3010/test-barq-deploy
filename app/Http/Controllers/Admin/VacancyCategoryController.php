@@ -24,6 +24,7 @@ class VacancyCategoryController extends Controller
     public function indexJson()
     {
         $vacancycategories = VacancyCategory::all();
+        // Log::info($vacancycategories->toArray());
         return response()->json($vacancycategories);
     }
 

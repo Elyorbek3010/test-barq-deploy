@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\NewsCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class NewsCategoryController extends Controller
@@ -23,6 +24,7 @@ class NewsCategoryController extends Controller
     public function indexJson()
     {
         $newscategories = NewsCategory::all();
+        // Log::info($newscategories->toArray());
         return response()->json($newscategories);
     }
     /**

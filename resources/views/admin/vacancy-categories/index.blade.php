@@ -30,24 +30,47 @@
     </div>
 
     <div x-data="{
-        loading: true,
-        categories: [],
-        search: '',
-        get filteredCategories() {
-            if(this.search === '') return this.categories;
-            return this.categories.filter(cat => {
-                return cat.name.toLowerCase().includes(this.search.toLowerCase()) ||
-                       cat.name_en.toLowerCase().includes(this.search.toLowerCase()) ||
-                       cat.name_jp.toLowerCase().includes(this.search.toLowerCase()) ||
-                       cat.description_en.toLowerCase().includes(this.search.toLowerCase())
-            })
-        }
-    }"
-        x-init="
-        fetch('{{ route('admin.vacancy-categories.index-json') }}')
-            .then(res => res.json())
-            .then(data => { categories = data; loading = false });
-    " class="overflow-hidden w-full overflow-x-auto rounded-sm border border-neutral-300 dark:border-neutral-700">
+    loading: true,
+    categories: [],
+    search: '',
+    
+    normalizeStr(str) {
+        if(!str) return '';
+        return str
+            .replace(/[ʼʻ'`]/g, '\'') // barcha variantlarni standart ' ga o'zgartirish
+            .toLowerCase();
+    },
+
+    get filteredCategories() {
+        if(this.search === '') return this.categories;
+
+        const normalizedSearch = this.normalizeStr(this.search);
+
+        return this.categories.filter(cat => {
+            return this.normalizeStr(cat.name).includes(normalizedSearch) ||
+                   this.normalizeStr(cat.name_en).includes(normalizedSearch) ||
+                   this.normalizeStr(cat.name_jp).includes(normalizedSearch) ||
+                   this.normalizeStr(cat.description).includes(normalizedSearch) ||
+                   this.normalizeStr(cat.description_en).includes(normalizedSearch) ||
+                   this.normalizeStr(cat.description_jp).includes(normalizedSearch)
+        });
+    }}"
+        x-init="fetch('{{ route('admin.vacancy-categories.index-json') }}')
+        .then(res => res.json())
+        .then(data => {
+            const apostrophes = /[ʼʻ'`‘’‛]/g; // qo‘shimcha Unicode apostrophes
+            categories = data.map(cat => ({
+            ...cat,
+            name: cat.name?.replace(apostrophes, '\''),
+            name_en: cat.name_en?.replace(apostrophes, '\''),
+            name_jp: cat.name_jp?.replace(apostrophes, '\''),
+            description: cat.description?.replace(apostrophes, '\''),
+            description_en: cat.description_en?.replace(apostrophes, '\''),
+            description_jp: cat.description_jp?.replace(apostrophes, '\''),
+            description_en: cat.description_en?.replace(apostrophes, '\'')
+        }));
+            loading = false;
+        });" class="overflow-hidden w-full rounded-sm border border-neutral-300 dark:border-neutral-700">
         <div x-show="loading" class="flex items-center justify-center h-40">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" class="size-5 fill-neutral-600 motion-safe:animate-spin dark:fill-neutral-300">
                 <path d="M12,1A11,11,0,1,0,23,12,11,11,0,0,0,12,1Zm0,19a8,8,0,1,1,8-8A8,8,0,0,1,12,20Z" opacity=".25" />
@@ -55,7 +78,7 @@
             </svg>
         </div>
 
-        <div x-show="!loading">
+        <div x-show="!loading" class="w-full">
             <div class="relative flex w-full flex-col gap-1 text-neutral-600 dark:text-neutral-300">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true" class="absolute left-2.5 top-1/2 size-5 -translate-y-1/2 text-neutral-600/50 dark:text-neutral-300/50">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
@@ -64,28 +87,30 @@
                     x-model="search"
                     placeholder="Search" class="w-full rounded-sm border-b border-neutral-300 bg-neutral-50 py-2 pl-10 pr-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black disabled:cursor-not-allowed disabled:opacity-75 dark:border-neutral-700 dark:bg-neutral-900/50 dark:focus-visible:outline-white" name="search" aria-label="search" />
             </div>
+        </div>
 
-            <table class="w-full text-left text-sm text-neutral-600 dark:text-neutral-300">
+        <div x-show="!loading" class="overflow-x-auto w-full">
+            <table class="min-w-[900px] w-full text-left table-fixed text-sm text-neutral-600 dark:text-neutral-300">
 
                 <thead class="border-b border-neutral-300 bg-neutral-50 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
                     <tr>
-                        <th class="p-4">Name (UZ)</th>
-                        <th class="p-4">Name (EN)</th>
-                        <th class="p-4">Name (JP)</th>
-                        <th class="p-4">Description</th>
-                        <th class="p-4">Actions</th>
+                        <th class="p-4 w-36">Name (UZ)</th>
+                        <th class="p-4 w-36">Name (EN)</th>
+                        <th class="p-4 w-36">Name (JP)</th>
+                        <th class="p-4 w-auto">Description</th>
+                        <th class="p-4 w-36">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-neutral-300 dark:divide-neutral-700">
                     @foreach ($vacancycategories as $category)
                     <tr x-show="filteredCategories.some(c => c.id === {{ $category->id }})">
-                        <td class="p-4 max-w-xs truncate" title="{{ $category->name }}">
+                        <td class="p-4 max-w-xs" title="{{ $category->name }}">
                             {{ $category->name }}
                         </td>
-                        <td class="p-4 max-w-xs truncate" title="{{ $category->name_en }}">
+                        <td class="p-4 max-w-xs" title="{{ $category->name_en }}">
                             {{ $category->name_en }}
                         </td>
-                        <td class="p-4 max-w-xs truncate" title="{{ $category->name_jp }}">
+                        <td class="p-4 max-w-xs" title="{{ $category->name_jp }}">
                             {{ $category->name_jp }}
                         </td>
                         <td class="p-4">

@@ -36,7 +36,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
 
     // NEWS CATEGORY ROUTES
     Route::get('/news-categories', [NewsCategoryController::class, 'index'])->name('news-categories.index');
-    Route::get('/news-categories/json', [NewsController::class, 'indexJson'])->name('news-categories.index-json');
+    Route::get('/news-categories/json', [NewsCategoryController::class, 'indexJson'])->name('news-categories.index-json');
     Route::get('/news-categories/create', [NewsCategoryController::class, 'create'])->name('news-categories.create');
     Route::post('/news-categories/store', [NewsCategoryController::class, 'store'])->name('news-categories.store');
     Route::get('/news-categories/{category}/edit', [NewsCategoryController::class, 'edit'])->name('news-categories.edit');
