@@ -106,86 +106,62 @@
             </div>
         </div>
 
-        <div x-show="!loading && vacancies.length > 0" class="w-full">
+        <div x-show="!loading && vacancies.length > 0" class="overflow-x-auto w-full">
             <table class="w-full text-left text-sm text-neutral-600 dark:text-neutral-300">
                 <thead class="border-b border-neutral-300 bg-neutral-50 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
                     <tr>
                         <th scope="col" class="p-4">Title</th>
-                        <th scope="col" class="p-4">Image</th>
-                        <th scope="col" class="p-4">Text</th>
-                        <th scope="col" class="p-4">Publication date</th>
+                        <th scope="col" class="p-4">Salary</th>
+                        <th scope="col" class="p-4">Active</th>
+                        <th scope="col" class="p-4">Internship</th>
+                        <th scope="col" class="p-4">Location</th>
+                        <th scope="col" class="p-4">Category</th>
                         <th scope="col" class="p-4">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-neutral-300 dark:divide-neutral-700">
-                    @foreach ($vacancies as $new)
+                    @foreach ($vacancies as $vacancy)
                     @php
-                    $bodyMd = Storage::disk('r2_user')->exists($new->description)
-                    ? Storage::disk('r2_user')->get($new->description)
+                    $bodyMd = Storage::disk('r2_user')->exists($vacancy->description)
+                    ? Storage::disk('r2_user')->get($vacancy->description)
                     : '';
                     $bodyHtml = $bodyMd ? \Illuminate\Support\Str::markdown($bodyMd) : '';
                     @endphp
-                    <tr x-show="filteredVacancies.some(c => c.id === {{ $new->id }})">
-                        <td class="p-4 max-w-xs truncate" title="{{ $new->title }}">
-                            {{ $new->title }}
-                        </td>
-                        <td class="p-4">
-                            Hello
-                        </td>
-                        <td class="p-4">
-                            <div x-data="{ modalIsOpen: false, bodyHtml: '' }">
-                                <button x-on:click="modalIsOpen = true; bodyHtml = `{{ addslashes($bodyHtml) }}`"
-                                    class="hover:underline duration-300">
-                                    View
-                                </button>
-
-                                <div
-                                    x-cloak
-                                    x-show="modalIsOpen"
-                                    x-transition.opacity.duration.200ms
-                                    x-trap.inert.noscroll="modalIsOpen"
-                                    x-on:keydown.esc.window="modalIsOpen = false"
-                                    x-on:click.self="modalIsOpen = false"
-                                    class="fixed inset-0 z-30 flex items-end justify-center bg-black/20 p-4 pb-8 backdrop-blur-md sm:items-center lg:p-8"
-                                    role="dialog"
-                                    aria-modal="true">
-                                    <!-- Modal Dialog -->
-                                    <div
-                                        x-show="modalIsOpen"
-                                        x-transition:enter="transition ease-out duration-200 delay-100 motion-reduce:transition-opacity"
-                                        x-transition:enter-start="opacity-0 scale-50"
-                                        x-transition:enter-end="opacity-100 scale-100"
-                                        class="flex max-w-lg flex-col gap-4 overflow-hidden rounded-sm border border-neutral-300 bg-white text-neutral-600 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
-                                        <!-- Header -->
-                                        <div class="flex items-center justify-between border-b border-neutral-300 bg-neutral-50/60 p-4 dark:border-neutral-700 dark:bg-neutral-950/20">
-                                            <h3 class="font-semibold tracking-wide text-neutral-900 dark:text-white">{{ $new->title }}</h3>
-                                            <button x-on:click="modalIsOpen = false" aria-label="close modal">
-                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.4" class="w-5 h-5">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                                </svg>
-                                            </button>
-                                        </div>
-
-                                        <!-- Body (Markdown rendered) -->
-                                        <div class="px-4 py-6 overflow-y-auto max-h-[60vh] prose dark:prose-invert 
-  dark:[&::-webkit-scrollbar-track]:bg-neutral-700
-  dark:[&::-webkit-scrollbar-thumb]:bg-neutral-500  dark:scrollbar-track-gray-700 dark:scrollbar-thumb-gray-500" x-html="bodyHtml"></div>
-
-                                        <!-- Footer -->
-                                        <div class="flex justify-end border-t border-neutral-300 bg-neutral-50/60 p-4 dark:border-neutral-700 dark:bg-neutral-950/20">
-                                            <button x-on:click="modalIsOpen = false" type="button" class="whitespace-nowrap rounded-sm px-4 py-2 text-sm font-medium text-neutral-600 hover:opacity-75 dark:text-neutral-300">Close</button>
-                                        </div>
-                                    </div>
-                                </div>
+                    <tr x-show="filteredVacancies.some(c => c.id === {{ $vacancy->id }})">
+                        <td class="p-4 max-w-xs truncate" title="{{ $vacancy->title }}">
+                            {{ $vacancy->title }}
+                            <div class="text-[12px] text-gray-400">
+                                <div>{{ $vacancy->title_en }}</div>
+                                <div>{{ $vacancy->title_jp }}</div>
                             </div>
                         </td>
+                        <td class="p-4 whitespace-nowrap"> {{
+        $vacancy->min_salary === $vacancy->max_salary
+        ? ($vacancy->currency === 'USD' ? '$' : ($vacancy->currency === 'JPY' ? '¥' : '')) 
+          . number_format($vacancy->min_salary, 0, '.', ',') 
+          . ($vacancy->currency === 'UZS' ? ' soʻm' : '')
+        : ($vacancy->currency === 'USD' ? '$' : ($vacancy->currency === 'JPY' ? '¥' : '')) 
+          . number_format($vacancy->min_salary, 0, '.', ',') 
+          . ' – ' 
+          . ($vacancy->currency === 'USD' ? '$' : ($vacancy->currency === 'JPY' ? '¥' : '')) 
+          . number_format($vacancy->max_salary, 0, '.', ',') 
+          . ($vacancy->currency === 'UZS' ? ' soʻm' : '')
+    }}</td>
+                        <td class="p-4">
+                            <div class="w-4 h-4 rounded-full {{ $vacancy->status === 'Active' ? 'bg-green-600' : 'bg-red-600' }}"></div>
+                        </td>
                         <!-- <td class="p-4"><button type="button" class="whitespace-nowrap rounded-sm bg-transparent p-0.5 font-semibold text-black outline-black hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-100 active:outline-offset-0 dark:text-white dark:outline-white">Edit</button></td> -->
-                        <td class="p-4">Salom </td>
+                        <td class="p-4">
+                            {{ $vacancy->internship ? 'Yes' : 'No' }}
+                        </td>
+                        <td class="p-4"> {{ $vacancy->location }} </td>
+                        <td class="p-4 min-w-28"> {{ $vacancy->category->name }} </td>
                         <td class="p-4">
                             <!-- Delete button + modal -->
                             <div class="flex gap-2">
-                                <a href="{{ route('admin.vacancy.edit', $new->id) }}"
-                                    class="text-blue-600 hover:underline">Edit</a>
+                                <a href="{{ route('admin.vacancy.edit', $vacancy->id) }}"
+                                    class="text-blue-600 hover:underline">Edit
+                                </a>
                                 <div x-data="{ deleteModalOpen: false }">
                                     <button
                                         x-on:click="deleteModalOpen = true"
@@ -217,7 +193,7 @@
                                                     class="px-4 py-2 rounded text-sm border border-gray-300 dark:border-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800">
                                                     Cancel
                                                 </button>
-                                                <form action="{{ route('admin.vacancy.destroy', $new->id) }}" method="POST">
+                                                <form action="{{ route('admin.vacancy.destroy', $vacancy->id) }}" method="POST">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button
@@ -230,6 +206,9 @@
                                         </div>
                                     </div>
                                 </div>
+                                <a href="{{ route('admin.vacancy.show', $vacancy->id) }}" class="text-yellow-600 hover:underline">
+                                    Details
+                                </a>
                             </div>
                         </td>
                     </tr>

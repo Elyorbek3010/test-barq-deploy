@@ -12,7 +12,8 @@ module.exports = {
             },
             screens: {
                 mini: "450px",
-                tab: "840px"
+                tab: "840px",
+                lil: "1px"
             }
         },
     },

@@ -238,7 +238,7 @@
                 <input type="hidden" name="format_employment" :value="valueMap[selected4]">
             </div>
 
-            <label for="checkboxScaleUp" class="flex hover:cursor-pointer items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-300 has-checked:text-neutral-900 dark:has-checked:text-white has-disabled:cursor-not-allowed has-disabled:opacity-75"> <span class="relative flex items-center"> <input name="internship" id="checkboxScaleUp" type="checkbox" class="hover:cursor-pointer before:content[''] peer relative size-4 appearance-none overflow-hidden rounded-sm border border-neutral-300 bg-neutral-50 before:absolute before:inset-0 before:scale-0 before:rounded-full before:transition before:duration-200 checked:border-black checked:before:scale-125 checked:before:bg-black focus:outline-2 focus:outline-offset-2 focus:outline-neutral-800 checked:focus:outline-black active:outline-offset-0 disabled:cursor-not-allowed dark:border-neutral-700 dark:bg-neutral-900 dark:checked:border-white dark:checked:before:bg-white dark:focus:outline-neutral-300 dark:checked:focus:outline-white" checked /> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="4" class="pointer-events-none invisible absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 scale-0 transition duration-200 delay-200 peer-checked:scale-100 text-neutral-100 peer-checked:visible dark:text-black">
+            <label for="checkboxScaleUp" class="flex hover:cursor-pointer items-center gap-2 text-sm font-medium text-neutral-600 dark:text-neutral-300 has-checked:text-neutral-900 dark:has-checked:text-white has-disabled:cursor-not-allowed has-disabled:opacity-75"> <span class="relative flex items-center"> <input name="internship" id="checkboxScaleUp" type="checkbox" @checked(old('internship')) class="hover:cursor-pointer before:content[''] peer relative size-4 appearance-none overflow-hidden rounded-sm border border-neutral-300 bg-neutral-50 before:absolute before:inset-0 before:scale-0 before:rounded-full before:transition before:duration-200 checked:border-black checked:before:scale-125 checked:before:bg-black focus:outline-2 focus:outline-offset-2 focus:outline-neutral-800 checked:focus:outline-black active:outline-offset-0 disabled:cursor-not-allowed dark:border-neutral-700 dark:bg-neutral-900 dark:checked:border-white dark:checked:before:bg-white dark:focus:outline-neutral-300 dark:checked:focus:outline-white" /> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="4" class="pointer-events-none invisible absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 scale-0 transition duration-200 delay-200 peer-checked:scale-100 text-neutral-100 peer-checked:visible dark:text-black">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                     </svg> </span> <span>Internship</span> </label>
 
@@ -281,7 +281,7 @@
                        bg-neutral-50 hover:bg-neutral-200 hover:border-neutral-400 duration-300 text-sm 
                        text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white 
                        dark:hover:bg-neutral-700 dark:hover:border-neutral-500">
-                Create Category
+                Create Vacancy
             </button>
 
         </div>

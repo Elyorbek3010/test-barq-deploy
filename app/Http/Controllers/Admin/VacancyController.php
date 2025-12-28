@@ -16,7 +16,9 @@ class VacancyController extends Controller
      */
     public function index()
     {
-        $vacancies = Vacancy::paginate(10);
+        $vacancies = Vacancy::orderBy('status') // Active birinchi, Inactive keyin
+            ->orderBy('created_at', 'desc') // har bir status ichida eng yangi birinchi
+            ->paginate(10);
         return view("admin.vacancies.index", [
             'vacancies' => $vacancies
         ]);
@@ -24,7 +26,9 @@ class VacancyController extends Controller
 
     public function indexJson()
     {
-        $vacancies = Vacancy::all();
+        $vacancies = Vacancy::orderBy('status')
+            ->orderBy('created_at', 'desc')
+            ->get();
         return response()->json($vacancies);
     }
 
@@ -192,6 +196,7 @@ class VacancyController extends Controller
 
             'internship'       => $request->has('internship'),
         ]);
+        Log::info('Before R2 save', ['internship' => $request->internship]);
 
         $now = now()->format('YmdHis');
 
@@ -238,7 +243,7 @@ class VacancyController extends Controller
                 'education' => $request->education,
                 'type_employment' => $request->type_employment,
                 'format_employment' => $request->format_employment,
-                'internship' => $request->has('internship') ? true : false,
+                'internship' => $request->boolean('internship'),
                 'location' => $request->location,
                 'category_id' => $request->category_id,
             ]);
@@ -254,30 +259,128 @@ class VacancyController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $vacancy = Vacancy::with('category')->findOrFail($id);
+
+        return view('admin.vacancies.show', [
+            'vacancy' => $vacancy
+        ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(Vacancy $vacancy)
     {
-        //
+        $description = Storage::disk('r2_admin')->exists($vacancy->description)
+            ? Storage::disk('r2_admin')->get($vacancy->description)
+            : '';
+
+        $description_en = Storage::disk('r2_admin')->exists($vacancy->description_en)
+            ? Storage::disk('r2_admin')->get($vacancy->description_en)
+            : '';
+
+        $description_jp = Storage::disk('r2_admin')->exists($vacancy->description_jp)
+            ? Storage::disk('r2_admin')->get($vacancy->description_jp)
+            : '';
+
+        return view('admin.vacancies.edit', compact('vacancy', 'description', 'description_en', 'description_jp'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Vacancy $vacancy)
     {
-        //
+        // Checkbox boolean qilish
+        $request->merge([
+            'internship' => $request->has('internship') ? true : false
+        ]);
+
+        // Validation (store() bilan bir xil)
+        $request->validate([
+            'title' => ['required', 'string', 'regex:/^[^\p{Cyrillic}]+$/u', 'min:3', 'max:255'],
+            'title_en' => ['required', 'string', 'regex:/^[^\p{Cyrillic}]+$/u', 'min:3', 'max:255'],
+            'title_jp' => ['required', 'string', 'regex:/^[^\p{Cyrillic}]+$/u', 'min:1', 'max:255'],
+            'description' => ['required', function ($attr, $val, $fail) {
+                if (trim(strip_tags($val)) === '') $fail('Uzbek description cannot be empty');
+            }],
+            'description_en' => ['required', function ($attr, $val, $fail) {
+                if (trim(strip_tags($val)) === '') $fail('English description cannot be empty');
+            }],
+            'description_jp' => ['required', function ($attr, $val, $fail) {
+                if (trim(strip_tags($val)) === '') $fail('Japanese description cannot be empty');
+            }],
+            'currency' => ['required', 'string', 'in:UZS,USD,JPY'],
+            'min_salary' => ['required', 'integer', 'min:0'],
+            'max_salary' => ['required', 'integer', 'gte:min_salary'],
+            'experience' => ['required', 'string', 'in:No experience,1-3 years,3-6 years,More than 6 years,Doesnt matter'],
+            'education' => ['required', 'string', 'in:Not required,Secondary,Higher'],
+            'type_employment' => ['required', 'string', 'in:Full,Part-time,Project'],
+            'format_employment' => ['required', 'string', 'in:Employers location,Remote,Hybrid,Travel'],
+            'location' => ['required', 'string', 'in:Andijan,Bukhara,Fergana,Jizzakh,Karakalpakstan,Kashkadarya,Khorezm,Navoi,Namangan,Samarkand,Sirdarya,Surkhandarya,Tashkent,Tashkent City,Remote,Other'],
+            'internship' => ['nullable', 'boolean'],
+            'category_id' => ['required', 'integer', 'exists:vacancy_categories,id'],
+        ]);
+
+        // Agar title o'zgargan bo'lsa slug yangilash
+        if ($vacancy->title !== $request->title) {
+            $now = now()->format('YmdHis');
+            $vacancy->slug = Str::slug($request->title . '-' . $now, '-');
+        }
+        if ($vacancy->title_en !== $request->title_en) {
+            $now = now()->format('YmdHis');
+            $vacancy->slug_en = Str::slug($request->title_en . '-' . $now, '-');
+        }
+        if ($vacancy->title_jp !== $request->title_jp) {
+            $now = now()->format('YmdHis');
+            $vacancy->slug_jp = Str::slug($request->title_jp . '-' . $now, '-');
+        }
+
+        // .md fayllarni eski pathga yozish (fayl nomi o'zgarmaydi)
+        try {
+            Storage::disk('r2_admin')->put($vacancy->description, $request->description);
+            Storage::disk('r2_admin')->put($vacancy->description_en, $request->description_en);
+            Storage::disk('r2_admin')->put($vacancy->description_jp, $request->description_jp);
+        } catch (\Exception $e) {
+            Log::error('R2 save failed', ['msg' => $e->getMessage()]);
+            return back()->with('error', 'Failed to save vacancy descriptions to storage. Check logs.');
+        }
+
+        // DB update
+        $vacancy->update([
+            'title' => $request->title,
+            'title_en' => $request->title_en,
+            'title_jp' => $request->title_jp,
+            'currency' => $request->currency,
+            'min_salary' => $request->min_salary,
+            'max_salary' => $request->max_salary,
+            'status' => $request->status ?? 'Active',
+            'experience' => $request->experience,
+            'education' => $request->education,
+            'type_employment' => $request->type_employment,
+            'format_employment' => $request->format_employment,
+            'internship' => $request->boolean('internship'),
+            'location' => $request->location,
+            'category_id' => $request->category_id,
+        ]);
+
+        return redirect()->route('admin.vacancy.index')->with('success', 'Vacancy updated successfully.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Vacancy $vacancy)
     {
-        //
+        // try {
+        //     Storage::disk('r2_admin')->delete($vacancy->body_path);
+        // } catch (\Exception $e) {
+        //     Log::error('Failed to delete vacancy body from R2', ['message' => $e->getMessage()]);
+        // }
+
+        $vacancy->delete();
+
+        return redirect()->route('admin.vacancy.index')
+            ->with('success', 'Vacancy deleted successfully.');
     }
 }
