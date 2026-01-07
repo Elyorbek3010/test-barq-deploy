@@ -11,6 +11,7 @@ module.exports = {
                 custom: ['SF-Pro', 'sans-serif'],
             },
             screens: {
+                minimini: "200px",
                 mini: "450px",
                 tab: "840px",
                 lil: "1px"

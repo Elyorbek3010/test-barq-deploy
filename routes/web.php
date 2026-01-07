@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\NewsCategoryController;
 use App\Http\Controllers\Admin\NewsController;
+use App\Http\Controllers\Admin\ProductCategoryController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\VacancyCategoryController;
 use App\Http\Controllers\Admin\VacancyController;
 use Illuminate\Support\Facades\Route;
@@ -63,6 +65,26 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::put('/vacancy-categories/{category}', [VacancyCategoryController::class, 'update'])->name('vacancy-categories.update');
     Route::delete('/vacancy-categories/{category}', [VacancyCategoryController::class, 'destroy'])->name('vacancy-categories.destroy');
     Route::get('/vacancy-categories/{category}', [VacancyCategoryController::class, 'show'])->name('vacancy-categories.show');
+    
+    // PRODUCT ROUTES
+    Route::get('/products', [ProductController::class, 'index'])->name('product.index');
+    Route::get('/products/json', [ProductController::class, 'indexJson'])->name('product.index-json');
+    Route::get('/products/create', [ProductController::class, 'create'])->name('product.create');
+    Route::post('/products/store', [ProductController::class, 'store'])->name('product.store');
+    Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('product.edit');
+    Route::put('/products/{product}', [ProductController::class, 'update'])->name('product.update');
+    Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('product.destroy');
+    Route::get('/products/{product}', [ProductController::class, 'show'])->name('product.show');
+
+    // PRODUCT CATEGORY ROUTES
+    // Route::get('/product-categories', [ProductCategoryController::class, 'index'])->name('product-categories.index');
+    // Route::get('/product-categories/json', [ProductCategoryController::class, 'indexJson'])->name('product-categories.index-json');
+    // Route::get('/product-categories/create', [ProductCategoryController::class, 'create'])->name('product-categories.create');
+    // Route::post('/product-categories/store', [ProductCategoryController::class, 'store'])->name('product-categories.store');
+    // Route::get('/product-categories/{category}/edit', [ProductCategoryController::class, 'edit'])->name('product-categories.edit');
+    // Route::put('/product-categories/{category}', [ProductCategoryController::class, 'update'])->name('product-categories.update');
+    // Route::delete('/product-categories/{category}', [ProductCategoryController::class, 'destroy'])->name('product-categories.destroy');
+    // Route::get('/product-categories/{category}', [ProductCategoryController::class, 'show'])->name('product-categories.show');
 });
 
 // Route::get('/test-file', function () {
