@@ -13,7 +13,7 @@ class ProductCategoryController extends Controller
      */
     public function index()
     {
-        $productcategories = ProductCategory::orderBy('order', 'asc')->paginate(10);
+        $productcategories = ProductCategory::paginate(10);
         return view("admin.product-categories.index", [
             "productcategories" => $productcategories
         ]);
@@ -39,30 +39,20 @@ class ProductCategoryController extends Controller
         // 1. Validation
         $validated = $request->validate([
             'name'        => ['required', 'string', 'regex:/^[A-Za-z\s\-,ʻʼ]+$/u', 'min:3', 'max:255'],
-            'name_en'     => ['required', 'string', 'regex:/^[A-Za-z\s\-,]+$/u', 'min:3', 'max:255'],
-            'name_jp'     => ['required', 'string', 'min:1', 'max:255', 'regex:/^[A-Za-z\p{Hiragana}\p{Katakana}\p{Han}\s、ー「」]+$/u'],
             'description'     => ['nullable', 'string', 'min:5'],
             'description_en'  => ['nullable', 'string', 'min:5'],
             'description_jp'  => ['nullable', 'string', 'min:5'],
         ], [
-            'name.required'      => 'Uzbek category name field cannot be empty',
-            'name.min'           => 'Uzbek category name must be at least 3 characters long',
-            'name.regex'         => 'Uzbek category name must contain only Latin letters and/or the characters , - ʻ ʼ',
-            'name_en.required'   => 'English category name field cannot be empty',
-            'name_en.min'        => 'English category name must be at least 3 characters long',
-            'name_en.regex'      => 'English category name must contain only Latin letters and/or the characters , -',
-            'name_jp.required'   => 'Japanese category name field cannot be empty',
-            'name_jp.regex'      => 'Japanese category name must contain only Hiragana, Katakana, Kanji, or Latin letters and the characters 、ー',
+            'name.required'      => 'Category name field cannot be empty',
+            'name.min'           => 'Category name must be at least 3 characters long',
+            'name.regex'         => 'Category name must contain only Latin letters and/or the characters , - ʻ ʼ',
             'description.min'    => 'Uzbek description must be at least 5 characters if provided',
             'description_en.min' => 'English description must be at least 5 characters if provided',
             'description_jp.min' => 'Japanese description must be at least 5 characters if provided',
         ]);
 
-        // Checkbox tayyorlash
-        $validated['is_active'] = $request->has('is_active') ? 1 : 0;
-
         // Slug tayyorlash
-        $validated['slug'] = \Illuminate\Support\Str::slug($validated['name_en']);
+        $validated['slug'] = \Illuminate\Support\Str::slug($validated['name']);
 
         // 4. Ma'lumotlar bazaga yozish
         $category = \App\Models\ProductCategory::create($validated);
@@ -85,22 +75,56 @@ class ProductCategoryController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $category = \App\Models\ProductCategory::findOrFail($id);
+
+        return view('admin.product-categories.edit', compact('category'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, ProductCategory $category)
     {
-        //
+        // 1. Validation
+        $validated = $request->validate([
+            'name'        => ['required', 'string', 'regex:/^[A-Za-z\s\-,ʻʼ]+$/u', 'min:3', 'max:255'],
+            'description'     => ['nullable', 'string', 'min:5'],
+            'description_en'  => ['nullable', 'string', 'min:5'],
+            'description_jp'  => ['nullable', 'string', 'min:5'],
+        ], [
+            'name.required'      => 'Category name field cannot be empty',
+            'name.min'           => 'Category name must be at least 3 characters long',
+            'name.regex'         => 'Category name must contain only Latin letters and/or the characters , - ʻ ʼ',
+            'description.min'    => 'Uzbek description must be at least 5 characters if provided',
+            'description_en.min' => 'English description must be at least 5 characters if provided',
+            'description_jp.min' => 'Japanese description must be at least 5 characters if provided',
+        ]);
+
+        // 2. Slug yangilash (agar name_en o'zgargan bo'lsa)
+        $validated['slug'] = \Illuminate\Support\Str::slug($validated['name']);
+
+        // 3. Ma'lumotlar bazasini update qilish
+        $category->update($validated);
+
+        // 4. Redirect + success message
+        return redirect()->route('admin.product-categories.index')
+            ->with('success', 'Product category updated successfully.');
     }
+
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(string $id)
     {
-        //
+        // Kategoriyani topamiz, topilmasa 404 qaytaradi
+        $category = ProductCategory::findOrFail($id);
+
+        // O‘chirish
+        $category->delete();
+
+        // Redirect bilan success xabar
+        return redirect()->route('admin.product-categories.index')
+            ->with('success', 'Product category deleted successfully.');
     }
 }

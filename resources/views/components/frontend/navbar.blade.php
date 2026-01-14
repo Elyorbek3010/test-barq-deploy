@@ -396,7 +396,7 @@
                 <input
                     id="searchInput"
                     type="text"
-                    placeholder="Search products, news, vacancies..."
+                    placeholder="{{ __('homepage.search_placeholder') }}"
                     class="flex-1 bg-transparent text-[#FBFCF6] placeholder-[#FBFCF6]/40 outline-none text-lg"
                     oninput="filterResults()" />
                 <button onclick="closeSearch()" class="p-2 hover:bg-[#3a3739]/30 rounded-lg transition-colors">
@@ -414,8 +414,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
                     </div>
-                    <p class="text-[#FBFCF6]/60 text-lg">Start typing to search...</p>
-                    <p class="text-[#FBFCF6]/40 text-sm mt-2">Try searching for products, news, or vacancies</p>
+                    <p class="text-[#FBFCF6]/60 text-lg">{{ __('homepage.start_type') }}</p>
+                    <p class="text-[#FBFCF6]/40 text-sm mt-2">{{ __('homepage.try_search') }}</p>
                 </div>
 
                 <div id="resultsList" class="space-y-3 hidden">

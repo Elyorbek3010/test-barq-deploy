@@ -11,6 +11,12 @@ class ProductCategory extends Model
 
     protected $fillable = [
         'name',
+        'name_en',
+        'name_jp',
+        'description',
+        'description_en',
+        'description_jp',
+        'slug'
     ];
 
     public function products()

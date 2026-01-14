@@ -77,14 +77,14 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::get('/products/{product}', [ProductController::class, 'show'])->name('product.show');
 
     // PRODUCT CATEGORY ROUTES
-    // Route::get('/product-categories', [ProductCategoryController::class, 'index'])->name('product-categories.index');
-    // Route::get('/product-categories/json', [ProductCategoryController::class, 'indexJson'])->name('product-categories.index-json');
-    // Route::get('/product-categories/create', [ProductCategoryController::class, 'create'])->name('product-categories.create');
-    // Route::post('/product-categories/store', [ProductCategoryController::class, 'store'])->name('product-categories.store');
-    // Route::get('/product-categories/{category}/edit', [ProductCategoryController::class, 'edit'])->name('product-categories.edit');
-    // Route::put('/product-categories/{category}', [ProductCategoryController::class, 'update'])->name('product-categories.update');
-    // Route::delete('/product-categories/{category}', [ProductCategoryController::class, 'destroy'])->name('product-categories.destroy');
-    // Route::get('/product-categories/{category}', [ProductCategoryController::class, 'show'])->name('product-categories.show');
+    Route::get('/product-categories', [ProductCategoryController::class, 'index'])->name('product-categories.index');
+    Route::get('/product-categories/json', [ProductCategoryController::class, 'indexJson'])->name('product-categories.index-json');
+    Route::get('/product-categories/create', [ProductCategoryController::class, 'create'])->name('product-categories.create');
+    Route::post('/product-categories/store', [ProductCategoryController::class, 'store'])->name('product-categories.store');
+    Route::get('/product-categories/{category}/edit', [ProductCategoryController::class, 'edit'])->name('product-categories.edit');
+    Route::put('/product-categories/{category}', [ProductCategoryController::class, 'update'])->name('product-categories.update');
+    Route::delete('/product-categories/{category}', [ProductCategoryController::class, 'destroy'])->name('product-categories.destroy');
+    Route::get('/product-categories/{category}', [ProductCategoryController::class, 'show'])->name('product-categories.show');
 });
 
 // Route::get('/test-file', function () {
@@ -113,6 +113,10 @@ Route::group(['prefix' => LaravelLocalization::setLocale()], function () {
     // Products
     Route::get('/products', function () {
         return view('frontend.products');
+    });
+
+    Route::get('/phpinfo', function () {
+        phpinfo();
     });
 
 });

@@ -87,11 +87,8 @@
             <table class="min-w-[900px] w-full text-left text-sm text-neutral-600 dark:text-neutral-300">
                 <thead class="border-b border-neutral-300 bg-neutral-50 text-sm text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white">
                     <tr>
-                        <th class="p-4">Name (UZ)</th>
-                        <th class="p-4">Name (EN)</th>
-                        <th class="p-4">Name (JP)</th>
-                        <th class="p-4">Is Active</th>
-                        <th class="p-4">Order</th>
+                        <th class="p-4">Name</th>
+                        <th class="p-4">Description in English</th>
                         <th class="p-4">Actions</th>
                     </tr>
                 </thead>
@@ -101,17 +98,8 @@
                         <td class="p-4 max-w-xs truncate" title="{{ $category->name }}">
                             {{ $category->name }}
                         </td>
-                        <td class="p-4 max-w-xs truncate" title="{{ $category->name_en }}">
-                            {{ $category->name_en }}
-                        </td>
-                        <td class="p-4 max-w-xs truncate" title="{{ $category->name_jp }}">
-                            {{ $category->name_jp }}
-                        </td>
                         <td class="p-4">
-                            {{ $category->is_active ? 'Yes' : 'No' }}
-                        </td>
-                        <td class="p-4">
-                            {{ $category->order }}
+                            {{ $category->description_en ? $category->description_en : "No" }}
                         </td>
                         <td class="p-4">
                             <div class="flex gap-2">
