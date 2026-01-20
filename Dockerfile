@@ -1,17 +1,6 @@
-# Base image: PHP 8.2 with Apache
-FROM php:8.2-apache
+FROM php:8.4-fpm
 
-# Set document root to Laravel public
-ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
-ENV APP_ENV=production
-ENV APP_DEBUG=false
-
-# Update Apache configuration
-RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
-    /etc/apache2/sites-available/*.conf
-RUN a2enmod rewrite
-
-# System dependencies
+# System deps
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -20,40 +9,21 @@ RUN apt-get update && apt-get install -y \
     libxml2-dev \
     zip \
     curl \
-    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-# Node.js for Vite
-RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
-    && apt-get install -y nodejs \
-    && npm install -g npm@latest
+ && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
 
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Set working directory
-WORKDIR /var/www/html
+WORKDIR /var/www
 
-# Copy composer files first for caching
 COPY composer.json composer.lock ./
 
-# Install PHP dependencies
-RUN composer install --no-dev --optimize-autoloader
-
-# Copy the rest of the app
 COPY . .
 
-# Frontend build for Vite
-RUN npm install
-RUN npm run build
+RUN php -d memory_limit=-1 /usr/bin/composer install --no-dev --optimize-autoloader
 
-# Set permissions for Laravel
-RUN chown -R www-data:www-data storage bootstrap/cache
-RUN chmod -R 775 storage bootstrap/cache
+RUN php artisan key:generate || true
 
-# Expose Apache port
-EXPOSE 80
+EXPOSE 8000
 
-# Start Apache in foreground
-CMD ["apache2-foreground"]
+CMD ["php","artisan","serve","--host=0.0.0.0","--port=8000"]
